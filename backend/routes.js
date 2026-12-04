@@ -501,6 +501,30 @@ router.get('/cek-duplikasi-pks', async (req, res) => {
     }
 });
 
+router.get('/cek-tipe-objek-pks', async (req, res) => {
+    try {
+        const result = await pool.query(`
+            SELECT
+                table_schema,
+                table_name,
+                table_type
+            FROM information_schema.tables
+            WHERE table_schema = 'sawit'
+              AND table_name = 'lokasi_pks_layak_peta';
+        `);
+
+        res.json({
+            status: 'success',
+            data: result.rows
+        });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({
+            status: 'error',
+            message: 'Gagal memeriksa tipe objek'
+        });
+    }
+});
 
 // =====================================
 // EXPORT ROUTER
