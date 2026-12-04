@@ -526,6 +526,28 @@ router.get('/cek-tipe-objek-pks', async (req, res) => {
     }
 });
 
+router.get('/lihat-view-pks', async (req, res) => {
+    try {
+        const result = await pool.query(`
+            SELECT pg_get_viewdef(
+                'sawit.lokasi_pks_layak_peta'::regclass,
+                true
+            ) AS definisi_view;
+        `);
+
+        res.json({
+            status: 'success',
+            definisi_view: result.rows[0].definisi_view
+        });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({
+            status: 'error',
+            message: 'Gagal membaca definisi VIEW'
+        });
+    }
+});
+
 // =====================================
 // EXPORT ROUTER
 // =====================================
