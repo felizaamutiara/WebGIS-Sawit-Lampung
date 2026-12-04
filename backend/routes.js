@@ -306,7 +306,7 @@ router.post('/lokasi-pks', async (req, res) => {
         console.error('Error menambahkan lokasi PKS:', error);
         res.status(500).json({
             status: 'error',
-            message: 'Gagal menambahkan lokasi PKS'
+            message: 'Gagal menambahkan data lokasi PKS'
         });
     }
 });
@@ -392,7 +392,7 @@ router.put('/lokasi-pks/:id', async (req, res) => {
         console.error('Error memperbarui lokasi PKS:', error);
         res.status(500).json({
             status: 'error',
-            message: 'Gagal memperbarui data PKS'
+            message: 'Gagal memperbarui data lokasi PKS'
         });
     }
 });
@@ -427,7 +427,7 @@ router.delete('/lokasi-pks/:id', async (req, res) => {
         console.error('Error menghapus lokasi PKS:', error);
         res.status(500).json({
             status: 'error',
-            message: 'Gagal menghapus lokasi PKS'
+            message: 'Gagal menghapus data lokasi PKS'
         });
     }
 });
@@ -458,6 +458,45 @@ router.get('/lokasi-pks-layak-peta', async (req, res) => {
         res.status(500).json({
             status: 'error',
             message: 'Gagal mengambil data PKS layak peta'
+        });
+    }
+});
+
+
+// =====================================
+// 12. API PEMERIKSAAN DUPLIKASI PKS
+// =====================================
+router.get('/cek-duplikasi-pks', async (req, res) => {
+    try {
+        const total = await pool.query(`
+            SELECT
+                COUNT(*) AS total_baris,
+                COUNT(DISTINCT id) AS total_id_unik
+            FROM sawit.lokasi_pks_layak_peta;
+        `);
+
+        const duplikat = await pool.query(`
+            SELECT
+                id,
+                "nama_PKS" AS nama_pks,
+                COUNT(*) AS jumlah
+            FROM sawit.lokasi_pks_layak_peta
+            GROUP BY id, "nama_PKS"
+            HAVING COUNT(*) > 1
+            ORDER BY id;
+        `);
+
+        res.json({
+            status: 'success',
+            ringkasan: total.rows[0],
+            data_duplikat: duplikat.rows
+        });
+
+    } catch (error) {
+        console.error('Error cek duplikasi PKS:', error);
+        res.status(500).json({
+            status: 'error',
+            message: 'Gagal memeriksa duplikasi PKS'
         });
     }
 });
