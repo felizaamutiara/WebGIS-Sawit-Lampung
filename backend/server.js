@@ -1,24 +1,23 @@
+
+require('dotenv').config();
+
 const express = require('express');
 const cors = require('cors');
 const pool = require('./db');
 const routes = require('./routes');
-require('dotenv').config();
 
 const app = express();
-const PORT = process.env.PORT || 3000;
 
 app.use(cors());
 app.use(express.json());
 app.use('/api', routes);
 
-// Halaman utama API
 app.get('/', (req, res) => {
     res.json({
         message: 'WebGIS Sawit Lampung API aktif'
     });
 });
 
-// Tes koneksi database
 app.get('/api/health', async (req, res) => {
     try {
         const result = await pool.query(`
@@ -42,6 +41,11 @@ app.get('/api/health', async (req, res) => {
     }
 });
 
-app.listen(PORT, '0.0.0.0', () => {
-    console.log(`WebGIS API berjalan pada port ${PORT}`);
-});
+if (require.main === module) {
+    const PORT = process.env.PORT || 3000;
+    app.listen(PORT, '0.0.0.0', () => {
+        console.log(`WebGIS API berjalan pada port ${PORT}`);
+    });
+}
+
+module.exports = app;
